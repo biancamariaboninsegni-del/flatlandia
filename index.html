@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        body { margin: 0; padding: 0; background: #1a1a1a; overflow: hidden; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+<script>
+let inhabitants = [];
+
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+  // Popoliamo Flatlandia
+  for (let i = 0; i < 50; i++) {
+    inhabitants.push(new Inhabitant());
+  }
+}
+
+function draw() {
+  background(20, 20, 25, 60); // Un grigio ardesia profondo, quasi una lavagna
+
+  for (let inhabitant of inhabitants) {
+    inhabitant.update();
+    inhabitant.display();
+  }
+  
+  // La Sfera (Il tuo Mouse)
+  drawSphereEffect();
+}
+
+function drawSphereEffect() {
+  noFill();
+  stroke(255, 100);
+  ellipse(mouseX, mouseY, 50, 50); // La sezione della sfera che attraversa il piano
+}
+
+class Inhabitant {
+  constructor() {
+    this.pos = createVector(random(width), random(height));
+    this.vel = p5.Vector.random2D().mult(random(0.5, 2));
+    this.sides = random([3, 4, 6, 20]); // Tipo di personaggio
+    this.size = 15;
+    this.angle = random(TWO_PI);
+  }
+
+  update() {
+    this.pos.add(this.vel);
+    this.angle += 0.02; // Rotazione lenta sul piano
+
+    // Rimbalzo sui bordi del mondo piatto
+    if (this.pos.x > width || this.pos.x < 0) this.vel.x *= -1;
+    if (this.pos.y > height || this.pos.y < 0) this.vel.y *= -1;
+    
+    // Reazione alla Sfera (Mouse)
+    let d = dist(this.pos.x, this.pos.y, mouseX, mouseY);
+    if (d < 100) {
+       this.pos.add(p5.Vector.sub(this.pos, createVector(mouseX, mouseY)).setMag(2));
+    }
+  }
+
+  display() {
+    push();
+    translate(this.pos.x, this.pos.y);
+    rotate(this.angle);
+    
+    stroke(255);
+    noFill();
+    
+    // Disegno della forma in base ai lati
+    beginShape();
+    for (let i = 0; i < this.sides; i++) {
+      let x = cos(TWO_PI / this.sides * i) * this.size;
+      let y = sin(TWO_PI / this.sides * i) * this.size;
+      vertex(x, y);
+    }
+    endShape(CLOSE);
+    pop();
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+</script>
+</body>
+</html>
